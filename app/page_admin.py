@@ -176,13 +176,14 @@ async def admin_update(
     existing_article_map = {str(a.id): a for a in existing_articles}
     submitted_article_ids = set() 
 
-    if article_ids and article_titles:
+    if len(article_ids) != len(article_titles) or any(not title.strip() for title in article_titles):
+        raise HTTPException(status_code=422, detail="請確認每篇文章都有標題")
+
+    if article_ids:
         for i, article_id_str in enumerate(article_ids):
-            if i >= len(article_titles): continue
             
             title = article_titles[i]
             summary = article_summaries[i] if i < len(article_summaries) else ""
-            if not title: continue 
 
             if article_id_str.isdigit() and article_id_str in existing_article_map:
                 article = existing_article_map[article_id_str]
@@ -201,12 +202,15 @@ async def admin_update(
             existing_chapter_map = {str(c.id): c for c in article.chapters}
             submitted_chapter_ids = set()
 
+            if not len(chapter_ids) == len(chapter_titles) == len(chapter_contents):
+                raise HTTPException(status_code=422, detail="章節資料不完整，請重新整理後再試")
+
             for j, chapter_id_str in enumerate(chapter_ids):
-                if j >= len(chapter_titles) or j >= len(chapter_contents): continue
                 
                 c_title = chapter_titles[j]
                 c_content = chapter_contents[j]
-                if not c_title or not c_content: continue
+                if not c_title.strip():
+                    raise HTTPException(status_code=422, detail="請填寫章節標題")
 
                 if chapter_id_str.isdigit() and chapter_id_str in existing_chapter_map:
                     chapter = existing_chapter_map[chapter_id_str]
