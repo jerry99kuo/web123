@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Document</title>
+        <style>
+      html,
+      body {
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+      .header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: rgba(0, 0, 0, 0.3);
+        height: 200px;
+        width: 100%;
+      }
+      h1 {
+        font-size: 64px;
+      }
+      .content{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 50px auto 0;
+        width: min(1100px, 90%);
+        gap: 80px;
+        flex-wrap: wrap;
+      }
+      .description{
+        flex: 1;
+        margin: 0;
+        font-size: 12px;
+      }
+      @media(min-width:1200px){
+        .description{
+          font-size: 16px;
+        }
+      }
+    </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>玩法介紹</h1>
+        </div>
+        <div class="content">
+            <p class="description">
+                1.每一個玩家會拿到8個幽靈，4個好幽靈(藍色的)、4個壞幽靈(紅色的)，並將他們放置在自己面前2x4的方格內<br />
+                2.你可以隨意放置自己幽靈的位置，但是你的對手不能知道你的幽靈哪個是好的、哪個是壞的。<br />
+                3.猜拳決定先後。<br/><br/><br/>
+
+                移動：輪流移動幽靈，每次可以移動一個幽靈前後左右一格，但不可以是斜的。<br /><br/>
+
+                補獲：如果你的幽靈移動到對方幽靈所佔的位置，你將補獲對方的幽靈並將它移出遊戲。將你得到的幽靈放在自己旁邊，你便可以知道它所屬的顏色。<br /><br/>
+
+                勝利條件有3種方式：<br />
+                1.補獲對方4個好幽靈<br />
+                2.自己4個壞幽靈被對方補獲<br />
+                3.將你任何一隻好幽靈從對方的兩個角落脫逃出遊戲板。<br /><br />
+
+                參考網站:https://sunny22ya.pixnet.net/blog/posts/7101533845
+            </p>
+
+            <div style="height: 200px; width: 370px; box-sizing: border-box;">
+                <iframe width="100%" height="100%"
+                    src="https://www.youtube.com/embed/6KCaAByFapU?si=OVGKE4LPvM6_g7ij"
+                    title="YouTube video player" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+            </div>
+        </div>
+    </body>
+</html>

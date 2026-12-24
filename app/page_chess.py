@@ -1,13 +1,20 @@
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Request, Depends, HTTPException, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List
 from sqlmodel import Session, select
 from app.models import Puzzle, get_session
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
+
+#帳號密碼
+from app.practice_db import get_practice_session, User, LoginSession
+from pwdlib import PasswordHash
+import hashlib
+import secrets
+import time
 
 # ==============================================================================
 # 全域遊戲狀態
@@ -21,6 +28,9 @@ game_state = {
     "solution_steps": [],     
     "current_step_index": 0   
 }
+
+passwordHasher = PasswordHash.recommended()
+LOGIN_SECONDS = 60  # 1分鐘
 
 # ==============================================================================
 # 解析工具
@@ -188,3 +198,246 @@ async def auto_move():
 @router.post("/api/chess/rate")
 async def rate_puzzle(payload: RatePayload):
     return {"message": "感謝您的評分！"}
+
+#雜湊
+def hash_token(token:str) -> str: 
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+class LoginData(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+@router.post("/api/chess/login")
+async def receive_login(data:LoginData, response: Response, session: Session = Depends(get_practice_session)):
+    statement = select(User).where(
+        User.username == data.username
+    )
+    
+    user = session.exec(statement).first()
+    
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="密碼有錯",
+        )
+    
+    if not passwordHasher.verify(data.password, user.password):
+        raise HTTPException(
+            status_code=401,
+            detail="帳號或密碼有誤",
+        )
+    
+    #產生一個登入憑證
+    token = secrets.token_urlsafe(32)
+    # 4. 保存登入紀錄
+    login_session = LoginSession(
+        token_hash=hash_token(token),
+        user_id=user.id,
+        expires_at=int(time.time()) + LOGIN_SECONDS,
+    )
+    session.add(login_session)
+    session.commit()
+    # 5. 請瀏覽器保存 Cookie
+    response.set_cookie(
+        key="chess_session",
+        value=token,
+        max_age=LOGIN_SECONDS,
+        httponly=True,
+        secure=False,  # 本機 HTTP；正式 HTTPS 上線時改 True
+        samesite="lax",
+        path="/",
+    )
+    # hashed_password = passwordHasher.hash(data.password)
+    
+    # print(f"hashed過的密碼{hashed_password}")
+    # print(f"密碼驗證: {passwordHasher.verify(data.password, hashed_password)}")
+    
+    # #建立用戶instance
+    # new_user = User(username=data.username, password=hashed_password)
+    
+    # session.add(new_user)
+    # session.commit()
+    # session.refresh(new_user)
+    
+    return {
+        "message" : "帳密驗證成功",
+        "id" : user.id,
+        "username" : user.username
+    }
+    
+@router.get("/api/chess/me")
+async def get_me(request:Request, session: Session = Depends(get_practice_session)):
+    expired_sessions = session.exec(
+        select(LoginSession).where(
+            LoginSession.expires_at <= int(time.time())
+        )
+    ).all()
+    for expired in expired_sessions:
+        session.delete(expired)
+
+    if expired_sessions:
+        session.commit()
+    
+    token = request.cookies.get("chess_session")
+    
+    if not token:
+        raise HTTPException(
+            status_code=401,
+            detail="沒有cookies"
+        )
+    
+    login_session = session.get(LoginSession, hash_token(token))
+    if not login_session:
+        raise HTTPException(
+            status_code=401,
+            detail="登入已失效"
+        )
+    
+    if login_session.expires_at <= int(time.time()):
+        session.delete(login_session)
+        session.commit()
+        raise HTTPException(401, "登入已過期，請重新登入")
+    
+    # 4. 找到這份登入紀錄對應的使用者
+    user = session.get(User, login_session.user_id)
+
+    if user is None:
+        raise HTTPException(401, "登入已失效")
+
+    return {
+        "id": user.id,
+        "username": user.username,
+    }
+
+
+from typing import Literal
+
+
+# ==========================================
+# 個人檔案資料格式
+# ==========================================
+
+class ProfileEdit(BaseModel):
+    account_id: int
+    nickname: str = Field(max_length=24)
+    bio: str = Field(max_length=200)
+    avatar: Literal["blue", "red", "green", "purple"]
+
+
+class PuzzleMark(BaseModel):
+    account_id: int
+    kind: Literal["favorites", "practiced"]
+    checked: bool
+
+
+# ==========================================
+# 整理個人資料
+# ==========================================
+
+def profile_data(user: User):
+    return {
+        "id": user.id,
+        "username": user.username,
+        "nickname": user.nickname,
+        "bio": user.bio,
+        "avatar": user.avatar,
+        "favorites": user.favorites,
+        "practiced": user.practiced
+    }
+
+
+# ==========================================
+# 取得個人資料
+# ==========================================
+
+@router.get("/api/chess/profile")
+def get_profile(
+    response: Response,
+    me: dict = Depends(get_me),
+    session: Session = Depends(get_practice_session)
+):
+    response.headers["Cache-Control"] = "no-store"
+
+    user = session.get(User, me["id"])
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="找不到使用者"
+        )
+
+    return profile_data(user)
+
+
+# ==========================================
+# 修改個人資料
+# ==========================================
+
+@router.put("/api/chess/profile")
+def update_profile(
+    data: ProfileEdit,
+    me: dict = Depends(get_me),
+    session: Session = Depends(get_practice_session)
+):
+    if me["id"] != data.account_id:
+        raise HTTPException(
+            status_code=409,
+            detail="登入帳號已變更"
+        )
+
+    user = session.get(User, me["id"])
+
+    if user is None:
+        raise HTTPException(404, "找不到使用者")
+
+    user.nickname = data.nickname.strip()
+    user.bio = data.bio.strip()
+    user.avatar = data.avatar
+
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    return profile_data(user)
+
+
+# ==========================================
+# 收藏和練習紀錄
+# ==========================================
+
+@router.put("/api/chess/profile/puzzles/{puzzle_id}")
+def mark_puzzle(
+    puzzle_id: int,
+    data: PuzzleMark,
+    me: dict = Depends(get_me),
+    session: Session = Depends(get_practice_session),
+    puzzles: Session = Depends(get_session)
+):
+    if me["id"] != data.account_id:
+        raise HTTPException(409, "登入帳號已變更")
+
+    puzzle = puzzles.get(Puzzle, puzzle_id)
+
+    if puzzle is None:
+        raise HTTPException(404, "找不到謎題")
+
+    user = session.get(User, me["id"])
+
+    if user is None:
+        raise HTTPException(404, "找不到使用者")
+
+    ids = set(getattr(user, data.kind))
+
+    if data.checked:
+        ids.add(puzzle_id)
+    else:
+        ids.discard(puzzle_id)
+
+    setattr(user, data.kind, sorted(ids))
+
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    return profile_data(user)

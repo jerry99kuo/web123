@@ -33,3 +33,12 @@ async def home(request: Request, session: Session = Depends(get_session)):
         name="home.html", 
         context={"request": request, "name": "Jerry Kuo", "data": data}
     )
+    
+@router.get("/api/home")
+def get_home_data(session: Session = Depends(get_session)):
+    return {
+        "home": {
+            "title":
+                "歡迎"
+        }
+    }

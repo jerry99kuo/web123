@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        width: 100%;
+      }
+      .footer {
+        display: flex;
+        position: absolute;
+        left: 50%;
+        bottom: 30px;
+        transform: translateX(-50%);
+        height: 60px;
+        width: 400px;
+        background-color: gray;
+        border-radius: 20px;
+        box-shadow: 4px 4px 5px rgba(0, 0, 0, 0.1);
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+      .footer .select {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        width: 40px;
+        border: 2px solid black;
+        border-radius: 50%;
+      }
+      .footer .select.active {
+        background-color: black;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="myCanvas" style="display: block;"></canvas>
+
+    <div class="footer">
+      <div class="select" id="stroke"><i class="fa-solid fa-marker"></i></div>
+      <div class="select" id="eraser"><i class="fa-solid fa-eraser"></i></div>
+      <div>
+        <p style="display: inline-block;">Width</p>
+        <input id ="stroke-width"type="range" min="1" max="100" value="20"/>
+        <p id="width-value" style="display: inline-block; width: 10px;"></p>
+      </div>
+    </div>
+    <script>
+      //這一行去抓取canvas的標籤
+      let canvas = document.getElementById("myCanvas");
+      //接著指定繪圖方式
+      let ctx = canvas.getContext("2d");
+      //讓canvas的高度和寬度等於整個畫面，讓整個視窗都是你的畫布
+      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+
+      //在繪製任何東西之前，我們都要來個開始，像全天下所有的故事一樣
+      ctx.beginPath();
+      //我們用moveTo(x,y)來指定線的起點座標
+      ctx.moveTo(50, 50);
+      //之後使用lineTo(x,y)來指定與前一個座標相連的點
+      ctx.lineTo(100, 50);
+      //用stroke()來繪製相連點的線
+      ctx.stroke();
+      ctx.lineCap = "round";  // 讓線條的頭尾變成圓弧
+      ctx.lineJoin = "round"; // 讓線段交接轉角處變得滑順
+      let isDragging = false;
+      let startPos = null;
+      let enableEraser = false;
+      let strokeWidth = document.getElementById("stroke-width");
+      let width = 20;
+
+      let width_value = document.getElementById("width-value");
+      width_value.innerText = Math.round(width) + "px";
+      strokeWidth.addEventListener("input",(e)=>{
+        width = parseFloat(e.target.value);
+        width_value.innerText = Math.round(width) + "px";
+      })
+      let double_click_eraser = false;
+      let stroke = document.getElementById("stroke");
+      let eraser = document.getElementById("eraser");
+      let eraserTimer = null;
+
+      document
+        .getElementById("stroke")
+        .addEventListener("click", (e) => {
+          enableEraser = false;
+          stroke.classList.add("active");
+          eraser.classList.remove("active");
+        });
+      document
+        .getElementById("eraser")
+        .addEventListener("click", (e) => {
+          if(double_click_eraser){
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+
+            double_click_eraser = false;
+            clearTimeout(eraserTimer);
+            return ;
+          }
+          enableEraser = true;
+          double_click_eraser = true;
+          eraser.classList.add("active");
+          stroke.classList.remove("active");
+
+          setTimeout(() => {
+            double_click_eraser = false;
+          }, 500);
+        }
+      );
+      document
+        .getElementById("stroke")
+        .addEventListener("click", () => console.log(enableEraser));
+      document
+        .getElementById("eraser")
+        .addEventListener("click", () => console.log(enableEraser));
+
+      canvas.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        ctx.beginPath();
+        startPos = { x: e.clientX, y: e.clientY };
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      
+      function stopDrawing(){
+        isDragging = false;
+      }
+
+
+      let lastX = 0;
+      let lastY = 0;
+      canvas.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        ctx.beginPath();
+        if (enableEraser) {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = width;
+        } else {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.lineWidth = width;
+          ctx.strokeStyle = "black";
+        }
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.clientX, e.clientY);
+        ctx.stroke();
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      canvas.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        ctx.beginPath();
+        if (enableEraser) {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = width;
+        } else {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.lineWidth = width;
+          ctx.strokeStyle = "black";
+        }
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.clientX + 0.1, e.clientY);
+        ctx.stroke();
+        lastX = e.clientX;
+        lastY = e.clientY;
+        isDragging = false;
+      });
+      window.addEventListener("mouseup", stopDrawing);
+      window.addEventListener("blur", stopDrawing); // 改善切換視窗時 回來白板頁面可能isDragging無法被mouseup觸發 
+    </script>
+  </body>
+</html>

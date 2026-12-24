@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>個人檔案</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #00000033;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            color: #253858;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 850px;
+            margin: 40px auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background-color: #203858;
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background-color: #6495ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 150px;
+            overflow-wrap: anywhere;
+        }
+
+        .user-info h1 {
+            margin: 0 0 10px;
+        }
+
+        .user-info p {
+            margin: 6px 0;
+            color: #d1deef;
+        }
+
+        .card {
+            margin-top: 20px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .statistics {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 20px 10px;
+            background-color: #edf3ff;
+            border-radius: 15px;
+        }
+
+        .stat-box h3 {
+            font-size: 32px;
+            margin: 0 0 10px;
+            color: #3166c9;
+        }
+
+        .stat-box p {
+            margin: 0;
+        }
+
+        progress {
+            width: 100%;
+            height: 20px;
+            margin-top: 20px;
+            accent-color: #3166c9;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-size: 15px;
+            background-color: #3166c9;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .edit-button {
+            background-color: white;
+            color: #203858;
+        }
+
+        .cancel-button {
+            background-color: #777;
+        }
+
+        input, textarea, select {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            margin-bottom: 18px;
+            padding: 12px;
+            border: 1px solid #ccd5e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        #profile-bio {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+        }
+
+        .puzzle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .puzzle-row span {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .active {
+            background-color: #26936a;
+        }
+
+        .favorite {
+            background-color: #aa7000;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #000000;
+            text-decoration: none;
+            transition: font-size 0.3s ease;
+        }
+
+        .back:hover{
+          transform: scale(1.2);
+        }
+        #message {
+            color: #b52b35;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/chess" class="back">
+        ← 返回棋盤
+    </a>
+
+    <p id="message" role="status">載入中…</p>
+
+    <div id="profile-content" hidden>
+
+        <!-- 個人檔案 -->
+        <div class="header">
+
+            <div class="avatar" id="avatar">
+                👻
+            </div>
+
+            <div class="user-info">
+                <h1 id="profile-name"></h1>
+
+                <p>
+                    帳號：
+                    <span id="username"></span>
+                </p>
+
+                <p>
+                    玩家 ID：
+                    <span id="user-id"></span>
+                </p>
+            </div>
+
+            <button class="edit-button"
+                    onclick="openEdit()">
+                編輯個人檔案
+            </button>
+
+        </div>
+
+        <!-- 自我介紹 -->
+        <div class="card">
+            <h2>自我介紹</h2>
+            <p id="profile-bio"></p>
+        </div>
+
+        <!-- 編輯區域 -->
+        <div class="card" id="edit-area" hidden>
+
+            <h2>編輯個人檔案</h2>
+
+            <label for="edit-nickname">
+                暱稱
+            </label>
+
+            <input
+                type="text"
+                id="edit-nickname"
+                maxlength="24"
+                placeholder="輸入你的暱稱">
+
+            <label for="edit-avatar">
+                頭像顏色
+            </label>
+
+            <select id="edit-avatar">
+                <option value="blue">藍色幽靈</option>
+                <option value="red">紅色幽靈</option>
+                <option value="green">綠色幽靈</option>
+                <option value="purple">紫色幽靈</option>
+            </select>
+
+            <label for="edit-bio">
+                自我介紹
+            </label>
+
+            <textarea
+                id="edit-bio"
+                rows="5"
+                maxlength="200"
+                placeholder="介紹一下自己吧！"></textarea>
+
+            <button id="save-button"
+                    onclick="saveProfile()">
+                儲存修改
+            </button>
+
+            <button class="cancel-button"
+                    onclick="closeEdit()">
+                取消
+            </button>
+
+        </div>
+
+        <!-- 統計資料 -->
+        <div class="card">
+
+            <h2>我的練習進度</h2>
+
+            <div class="statistics">
+
+                <div class="stat-box">
+                    <h3 id="total-count">0</h3>
+                    <p>全部謎題</p>
+                </div>
+
+                <div class="stat-box">
+                    <h3 id="practice-count">0</h3>
+                    <p>已練習</p>
+                </div>
+
+                <div class="stat-box">
+                    <h3 id="favorite-count">0</h3>
+                    <p>我的收藏</p>
+                </div>
+
+            </div>
+
+            <progress
+                id="progress-bar"
+                value="0"
+                max="100">
+            </progress>
+
+            <p id="progress-text">
+                練習進度 0%
+            </p>
+
+        </div>
+
+        <!-- 謎題列表 -->
+        <div class="card">
+
+            <h2>我的謎題</h2>
+
+            <p>可以收藏喜歡的謎題，並手動標記練習進度。</p>
+
+            <input
+                type="search"
+                id="search"
+                placeholder="搜尋謎題編號"
+                oninput="renderPuzzles()">
+
+            <select id="filter" onchange="renderPuzzles()">
+                <option value="all">全部謎題</option>
+                <option value="favorites">我的收藏</option>
+                <option value="practiced">已練習</option>
+                <option value="todo">尚未練習</option>
+            </select>
+
+            <div id="puzzle-list"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    let currentUser = null;
+    let puzzles = [];
+    let saving = false;
+
+    const avatarColors = {
+        blue: "#6495ed",
+        red: "#ef7777",
+        green: "#48b990",
+        purple: "#9b79dc"
+    };
+
+
+    // ========================================
+    // 統一處理 API
+    // ========================================
+
+    async function requestAPI(url, options = {}) {
+
+        const response = await fetch(url, {
+            cache: "no-store",
+            ...options
+        });
+
+        if (response.status === 401) {
+            throw new Error(
+                "尚未登入或登入已過期，請回到棋盤重新登入"
+            );
+        }
+
+        if (response.status === 409) {
+            throw new Error(
+                "登入帳號已變更，請重新整理頁面"
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error("讀取或儲存失敗");
+        }
+
+        return await response.json();
+    }
+
+
+    // ========================================
+    // 載入個人資料
+    // ========================================
+
+    async function loadProfile() {
+
+        try {
+
+            currentUser = await requestAPI(
+                "/api/chess/profile"
+            );
+
+            document.getElementById(
+                "profile-content"
+            ).hidden = false;
+
+            document.getElementById(
+                "message"
+            ).textContent = "";
+
+            renderProfile();
+
+            const data = await requestAPI(
+                "/api/chess/puzzles"
+            );
+
+            puzzles = data.puzzles;
+
+            renderStatistics();
+            renderPuzzles();
+
+        } catch (error) {
+
+            document.getElementById(
+                "message"
+            ).textContent = error.message;
+
+        }
+    }
+
+
+    // ========================================
+    // 顯示個人資料
+    // ========================================
+
+    function renderProfile() {
+
+        document.getElementById(
+            "profile-name"
+        ).textContent =
+            currentUser.nickname || currentUser.username;
+
+        document.getElementById(
+            "username"
+        ).textContent = currentUser.username;
+
+        document.getElementById(
+            "user-id"
+        ).textContent = currentUser.id;
+
+        document.getElementById(
+            "profile-bio"
+        ).textContent =
+            currentUser.bio || "這位玩家還沒有填寫自我介紹。";
+
+        document.getElementById(
+            "avatar"
+        ).style.backgroundColor =
+            avatarColors[currentUser.avatar] || avatarColors.blue;
+
+    }
+
+
+    // ========================================
+    // 開啟編輯
+    // ========================================
+
+    function openEdit() {
+
+        document.getElementById(
+            "edit-area"
+        ).hidden = false;
+
+        document.getElementById(
+            "edit-nickname"
+        ).value = currentUser.nickname;
+
+        document.getElementById(
+            "edit-bio"
+        ).value = currentUser.bio;
+
+        document.getElementById(
+            "edit-avatar"
+        ).value = currentUser.avatar;
+
+    }
+
+
+    // ========================================
+    // 取消編輯
+    // ========================================
+
+    function closeEdit() {
+
+        document.getElementById(
+            "edit-area"
+        ).hidden = true;
+
+    }
+
+
+    // ========================================
+    // 儲存個人資料
+    // ========================================
+
+    async function saveProfile() {
+
+        if (saving) return;
+
+        saving = true;
+
+        const saveButton =
+            document.getElementById("save-button");
+
+        saveButton.disabled = true;
+
+        const nickname =
+            document.getElementById("edit-nickname").value;
+
+        const bio =
+            document.getElementById("edit-bio").value;
+
+        const avatar =
+            document.getElementById("edit-avatar").value;
+
+        try {
+
+            currentUser = await requestAPI(
+                "/api/chess/profile",
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        account_id: currentUser.id,
+                        nickname: nickname,
+                        bio: bio,
+                        avatar: avatar
+                    })
+                }
+            );
+
+            renderProfile();
+
+            closeEdit();
+
+            alert("個人資料儲存成功！");
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            saving = false;
+            saveButton.disabled = false;
+
+        }
+    }
+
+
+    // ========================================
+    // 顯示統計資料
+    // ========================================
+
+    function renderStatistics() {
+
+        const total = puzzles.length;
+
+        const practiced = puzzles.filter(
+            p => currentUser.practiced.includes(p.id)
+        ).length;
+
+        const favorites = puzzles.filter(
+            p => currentUser.favorites.includes(p.id)
+        ).length;
+
+        document.getElementById(
+            "total-count"
+        ).textContent = total;
+
+        document.getElementById(
+            "practice-count"
+        ).textContent = practiced;
+
+        document.getElementById(
+            "favorite-count"
+        ).textContent = favorites;
+
+        const percentage = total === 0
+            ? 0
+            : Math.round(practiced / total * 100);
+
+        document.getElementById(
+            "progress-bar"
+        ).value = percentage;
+
+        document.getElementById(
+            "progress-text"
+        ).textContent =
+            `練習進度 ${percentage}%`;
+
+    }
+
+
+    // ========================================
+    // 顯示謎題列表
+    // ========================================
+
+    function renderPuzzles() {
+
+        const list =
+            document.getElementById("puzzle-list");
+
+        const keyword =
+            document.getElementById("search").value.trim();
+
+        const filter =
+            document.getElementById("filter").value;
+
+        list.replaceChildren();
+
+        puzzles.forEach(puzzle => {
+
+            const isFavorite =
+                currentUser.favorites.includes(puzzle.id);
+
+            const isPracticed =
+                currentUser.practiced.includes(puzzle.id);
+
+            if (!puzzle.title.includes(keyword)) {
+                return;
+            }
+
+            if (filter === "favorites" && !isFavorite) {
+                return;
+            }
+
+            if (filter === "practiced" && !isPracticed) {
+                return;
+            }
+
+            if (filter === "todo" && isPracticed) {
+                return;
+            }
+
+            const row = document.createElement("div");
+
+            row.className = "puzzle-row";
+
+            const title = document.createElement("span");
+
+            title.textContent = puzzle.title;
+
+            // 收藏按鈕
+            const favoriteButton =
+                document.createElement("button");
+
+            favoriteButton.textContent =
+                isFavorite ? "★ 已收藏" : "☆ 收藏";
+
+            if (isFavorite) {
+                favoriteButton.classList.add("favorite");
+            }
+
+            favoriteButton.onclick = () => {
+                updatePuzzle(
+                    puzzle.id,
+                    "favorites",
+                    !isFavorite
+                );
+            };
+
+            // 練習按鈕
+            const practiceButton =
+                document.createElement("button");
+
+            practiceButton.textContent =
+                isPracticed ? "✓ 已練習" : "標記已練習";
+
+            if (isPracticed) {
+                practiceButton.classList.add("active");
+            }
+
+            practiceButton.onclick = () => {
+                updatePuzzle(
+                    puzzle.id,
+                    "practiced",
+                    !isPracticed
+                );
+            };
+
+            row.append(
+                title,
+                favoriteButton,
+                practiceButton
+            );
+
+            list.appendChild(row);
+
+        });
+
+        if (list.children.length === 0) {
+            list.textContent = "目前沒有符合條件的謎題";
+        }
+
+    }
+
+
+    // ========================================
+    // 更新收藏及練習紀錄
+    // ========================================
+
+    async function updatePuzzle(id, kind, checked) {
+
+        if (saving) return;
+
+        saving = true;
+
+        try {
+
+            currentUser = await requestAPI(
+                `/api/chess/profile/puzzles/${id}`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        account_id: currentUser.id,
+                        kind: kind,
+                        checked: checked
+                    })
+                }
+            );
+
+            renderStatistics();
+            renderPuzzles();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            saving = false;
+
+        }
+
+    }
+
+
+    // 啟動
+    loadProfile();
+
+</script>
+
+</body>
+</html>

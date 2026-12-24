@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登入資料傳送練習</title>
+</head>
+<body>
+    <h1>登入資料傳送練習</h1>
+
+    <form id="login-form">
+        <p>
+            <label for="username">帳號</label>
+            <input
+                id="username"
+                type="text"
+                maxlength="100"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="password">密碼</label>
+            <input
+                id="password"
+                type="password"
+                maxlength="200"
+                required
+            >
+        </p>
+
+        <button id="submit-button" type="submit">送出練習資料</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <script>
+        const form = document.querySelector("#login-form");
+        const message = document.querySelector("#message");
+        const button = document.querySelector("#submit-button");
+
+        // 按下送出時，執行這個非同步函式。
+        form.addEventListener("submit", async function (event) {
+            // 不使用瀏覽器預設的表單送出方式。
+            event.preventDefault();
+
+            const username = document.querySelector("#username").value;
+            const password = document.querySelector("#password").value;
+
+            button.disabled = true;
+            message.textContent = "傳送中……";
+
+            try {
+                // 把帳號密碼以 JSON 格式送給 FastAPI。
+                const response = await fetch("/api/practice/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`請求失敗：HTTP ${response.status}`);
+                }
+
+                // 讀取後端回傳的 JSON。
+                const data = await response.json();
+
+                // 顯示後端的回應。
+                message.textContent = data.message;
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                // 成功或失敗，都讓按鈕恢復可用。
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
