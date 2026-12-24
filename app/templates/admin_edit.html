@@ -113,36 +113,10 @@
       .danger-btn:hover { background: #e53935 !important; color: #fff !important; }
 
       .editor-preview, .editor-preview-side { overflow-wrap: anywhere; }
-      :is(.editor-preview, .editor-preview-side) :is(p, ul, ol, blockquote, pre, table) { margin: 0 0 1em; }
-      :is(.editor-preview, .editor-preview-side) :is(h1,h2,h3,h4,h5,h6) { margin: 1.2em 0 .6em; line-height: 1.35; }
-      :is(.editor-preview, .editor-preview-side) :is(ul,ol) { padding-left: 1.8em; }
-      :is(.editor-preview, .editor-preview-side) li { margin: .3em 0; }
-      :is(.editor-preview, .editor-preview-side) li > p { margin-bottom: .4em; }
-      :is(.editor-preview, .editor-preview-side) pre { white-space: pre; overflow-x: auto; padding: 1em; background: #282c34; color: #abb2bf; }
-      :is(.editor-preview, .editor-preview-side) code { font-family: Consolas, monospace; }
-      :is(.editor-preview, .editor-preview-side) pre code { color: inherit; background: transparent; padding: 0; }
-      :is(.editor-preview, .editor-preview-side) table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; }
-      :is(.editor-preview, .editor-preview-side) :is(th,td) { border: 1px solid var(--pico-muted-border-color); padding: .5em .75em; }
-      :is(.editor-preview, .editor-preview-side) blockquote { border-left: 4px solid var(--pico-primary); padding: .5em 1em; }
-      :is(.editor-preview, .editor-preview-side) img { max-width: 100%; height: auto; }
-      :is(.editor-preview, .editor-preview-side) .katex-display { overflow-x: auto; overflow-y: hidden; padding: .25em 0; }
       .markdown-help { display: block; color: var(--pico-muted-color); margin: .5rem 0; }
       .paste-mode { font-size: .85rem; margin-bottom: .5rem; }
       .paste-mode select { width: auto; display: inline-block; margin: 0 0 0 .5rem; padding: .3rem 2rem .3rem .5rem; }
     /* Article typography overrides the admin form theme only inside the editor. */
-.EasyMDEContainer {
-  --article-ink: #334155;
-  --article-heading: #172b45;
-  --article-border: #dce3ec;
-  --article-soft: #f1f5f9;
-  --article-link: #2563a6;
-  --article-gap: .65em;
-  --article-leading: 1.85;
-}
-.EasyMDEContainer[data-reading-density="relaxed"] {
-  --article-gap: 1.1em;
-  --article-leading: 2;
-}
 .editor-preferences { display: flex; gap: .5rem 1.25rem; flex-wrap: wrap; align-items: center; }
 .editor-preferences .paste-mode { margin: 0; }
 .EasyMDEContainer :is(.editor-preview, .editor-preview-side) {
@@ -152,60 +126,6 @@
   line-height: var(--article-leading) !important;
   text-align: left;
 }
-.EasyMDEContainer .markdown-body {
-  max-width: 720px;
-  margin: 0 auto;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-}
-.EasyMDEContainer .markdown-body > :first-child { margin-top: 0 !important; }
-.EasyMDEContainer .markdown-body > :last-child { margin-bottom: 0 !important; }
-.EasyMDEContainer .markdown-body p { margin: 0 0 var(--article-gap); line-height: inherit; }
-.EasyMDEContainer .markdown-body p:empty { display: none; }
-.EasyMDEContainer .markdown-body :is(h1,h2,h3,h4,h5,h6) {
-  color: var(--article-heading) !important;
-  line-height: 1.5;
-  font-weight: 700;
-  margin: 1.65em 0 .6em;
-  letter-spacing: .015em;
-}
-.EasyMDEContainer .markdown-body h1 { font-size: 1.65em; padding-bottom: .35em; border-bottom: 1px solid var(--article-border); }
-.EasyMDEContainer .markdown-body h2 { font-size: 1.35em; }
-.EasyMDEContainer .markdown-body h3 { font-size: 1.15em; }
-.EasyMDEContainer .markdown-body :is(h4,h5,h6) { font-size: 1em; }
-.EasyMDEContainer .markdown-body :is(h1,h2,h3,h4,h5,h6) strong { font-weight: inherit; }
-.EasyMDEContainer .markdown-body strong { font-weight: 650; color: var(--article-heading); }
-.EasyMDEContainer .markdown-body :is(ul,ol) { margin: .35em 0 .85em; padding-left: 1.65em; }
-.EasyMDEContainer .markdown-body li { margin: .2em 0; list-style-type: inherit; }
-.EasyMDEContainer .markdown-body li > p { margin: 0 0 .25em; }
-.EasyMDEContainer .markdown-body li :is(ul,ol) { margin: .2em 0; }
-.EasyMDEContainer .markdown-body blockquote {
-  margin: 1em 0; padding: .8em 1em; background: var(--article-soft);
-  border-left: 3px solid #7c9ec4; color: var(--article-ink); font-style: normal;
-}
-.EasyMDEContainer .markdown-body blockquote > :last-child { margin-bottom: 0; }
-.EasyMDEContainer .markdown-body table {
-  margin: 1em 0 1.25em; font-size: .9em; line-height: 1.65;
-  display: block; overflow-x: auto; max-width: 100%; word-break: normal;
-}
-.EasyMDEContainer .markdown-body :is(th,td) {
-  padding: .65em .9em; border: 1px solid var(--article-border);
-  color: var(--article-ink); background: transparent; vertical-align: top;
-  min-width: 5em;
-}
-.EasyMDEContainer .markdown-body th { background: var(--article-soft); font-weight: 650; color: var(--article-heading); }
-.EasyMDEContainer .markdown-body tbody tr:nth-child(even) { background: var(--article-soft); }
-.EasyMDEContainer .markdown-body :not(pre) > code {
-  padding: .12em .35em; border-radius: 4px; background: var(--article-soft);
-  color: var(--article-heading); font-size: .9em; overflow-wrap: anywhere;
-}
-.EasyMDEContainer .markdown-body pre {
-  margin: 1em 0 1.25em; padding: 1em 1.2em; border-radius: 8px;
-  font-size: .88em; line-height: 1.65; tab-size: 4; overflow-wrap: normal;
-}
-.EasyMDEContainer .markdown-body pre code { font-size: inherit; line-height: inherit; }
-.EasyMDEContainer .markdown-body a { color: var(--article-link); text-underline-offset: .2em; }
-.EasyMDEContainer .markdown-body hr { margin: 1.75em 0; border: 0; border-top: 1px solid var(--article-border); }
-.EasyMDEContainer .markdown-body .katex-display { margin: 1.1em 0; }
 .EasyMDEContainer .CodeMirror {
   font-size: 15px !important; line-height: 1.75 !important;
   color: var(--article-ink) !important; padding: 12px 8px;
@@ -215,10 +135,6 @@
 .EasyMDEContainer .CodeMirror .cm-header-2 { font-size: 1.2em; }
 .EasyMDEContainer .CodeMirror .cm-header-3 { font-size: 1.1em; }
 @media (prefers-color-scheme: dark) {
-  .EasyMDEContainer {
-    --article-ink: #cbd5e1; --article-heading: #e2e8f0;
-    --article-border: #3a4656; --article-soft: #25303e; --article-link: #8bbfff;
-  }
   .EasyMDEContainer :is(.editor-preview, .editor-preview-side) { background: #1b222c !important; }
 }
 @media (max-width: 600px) {
@@ -228,15 +144,19 @@
   .EasyMDEContainer :is(.editor-preview, .editor-preview-side) { padding: 16px !important; }
 }
 
-</style>
-    <!-- 原本的 Highlight.js -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
 
-    <!-- 👇 新增這三行：引入 KaTeX 讓編輯器支援數學式 👇 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+.markdown-editor { min-height: 16rem; }
+.EasyMDEContainer .editor-toolbar button { width: auto; margin: 0; padding: 0 6px; }
+.EasyMDEContainer .CodeMirror pre.CodeMirror-line,
+.EasyMDEContainer .CodeMirror pre.CodeMirror-line-like { background: transparent; color: inherit; margin: 0; }
+@media (max-width: 700px) {
+  .main-section-body, .entry-card-body { padding: 0 8px 12px; }
+  .paste-mode select { margin-left: 0; }
+  main.container > article { padding-inline: 6px; }
+  .article-entry .entry-card-body { padding-inline: 4px; }
+}
+</style>
+    {% include "_markdown.html" %}
   </head>
   <body>
     <main class="container" style="max-width: 960px">
@@ -503,7 +423,6 @@
     </template>
 
     <script src="https://cdn.jsdelivr.net/npm/easymde@2.20.0/dist/easymde.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 
@@ -555,42 +474,8 @@
           return converter.turndown(root);
         }
 
-        function renderArticleMarkdown(source, markdown) {
-          const formulas = [];
-          let prefix = 'MATHPLACEHOLDER';
-          while (source.includes(prefix)) prefix += 'X';
-          // Match code first, so examples containing math delimiters stay literal.
-          const tokens = /(^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\2[ \t]*(?=\n|$))|(`+)([^`]|(?!\3)`)*?\3|(^[ \t]{4}[^\n]*(?:\n|$))|\\\$|\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([^\n]*?)\\\)|\$([^\s$](?:[^\n$]*?[^\s$])?)\$/gm;
-          const protectedText = source.replace(tokens, (match) => {
-            let tex, display;
-            if (match.startsWith('$$')) { tex = match.slice(2, -2); display = true; }
-            else if (match.startsWith('\\[')) { tex = match.slice(2, -2); display = true; }
-            else if (match.startsWith('\\(')) { tex = match.slice(2, -2); display = false; }
-            else if (match.startsWith('$')) { tex = match.slice(1, -1); display = false; }
-            else return match;
-            const key = prefix + formulas.length + 'END';
-            formulas.push({ key, tex, display });
-            return display ? '\n\n' + key + '\n\n' : key;
-          });
-          let result = DOMPurify.sanitize(markdown(protectedText));
-          for (const { key, tex, display } of formulas) {
-            let formula;
-            if (window.katex) {
-              formula = katex.renderToString(tex.trim(), {
-                displayMode: display, throwOnError: false, trust: false,
-                maxExpand: 1000, maxSize: 20
-              });
-            } else {
-              formula = '<strong role="alert">公式元件載入失敗，請確認網路連線後重新整理。</strong>';
-            }
-            if (display) result = result.replace('<p>' + key + '</p>', () => formula);
-            result = result.replaceAll(key, () => formula);
-          }
-          return result;
-        }
-
         const initEasyMDE = (textareaElement) => {
-          if (editors.has(textareaElement) || !window.EasyMDE || !window.DOMPurify) return;
+          if (editors.has(textareaElement) || !window.EasyMDE || !window.renderArticleMarkdown) return;
           const controls = document.createElement('div');
           controls.innerHTML = '<div class="editor-preferences"><label class="paste-mode">貼上方式<select aria-label="貼上方式"><option value="auto">自動辨識 AI 內容</option><option value="text">原始文字／Markdown</option><option value="html">將網頁格式轉為 Markdown</option></select></label><label class="paste-mode">閱讀間距<select class="reading-density" aria-label="閱讀間距"><option value="compact">緊湊 · 適合 AI 長文</option><option value="relaxed">寬鬆 · 適合短文</option></select></label></div><small class="markdown-help">貼上後按眼睛預覽排版，或按並排比較。閱讀間距只調整顯示，不改動文章內容。</small>';
           textareaElement.before(controls);
@@ -601,10 +486,10 @@
             autoRefresh: { delay: 200 },
             spellChecker: false,
             status: ['lines', 'words', 'cursor'],
-            minHeight: '260px', maxHeight: '550px',
+            minHeight: '260px', maxHeight: window.matchMedia('(max-width: 700px)').matches ? '50vh' : '550px',
             renderingConfig: { singleLineBreaks: true, codeSyntaxHighlighting: true },
             previewRender: function(plainText) {
-              return '<div class="markdown-body">' + renderArticleMarkdown(plainText, text => this.parent.markdown(text)) + '</div>';
+              return '<div class="markdown-body">' + renderArticleMarkdown(plainText) + '</div>';
             },
             toolbar: [
               'bold', 'italic', 'strikethrough', 'heading', '|',
@@ -636,7 +521,7 @@
             const looksMarkdown = /(^|\n)\s{0,3}(#{1,6}\s|`{3,}|~{3,}|>\s)|\*\*\S[^\n]*\*\*|(^|\n)\s*\|?\s*:?-{3,}:?\s*\||\$\$|\\\[|\\\(|\$[^\n$]+\$/m.test(plain);
             const hasRichTable = /<table[\s>]/i.test(rich);
             const isFencedDocument = /^\s*(`{3,}|~{3,})/.test(plain);
-            if (mode.value !== 'text' && rich && converter && (mode.value === 'html' || !looksMarkdown || (hasRichTable && !isFencedDocument))) {
+            if (mode.value !== 'text' && rich && window.DOMPurify && converter && (mode.value === 'html' || !looksMarkdown || (hasRichTable && !isFencedDocument))) {
               try { text = clipboardMarkdown(rich) || plain; }
               catch (error) { console.warn('貼上格式轉換失敗，保留原始文字。', error); }
             }
@@ -656,6 +541,8 @@
           if (event.target.tagName === 'DETAILS' && event.target.open) {
             requestAnimationFrame(() => {
               event.target.querySelectorAll('.markdown-editor').forEach(textarea => {
+                if (!textarea.getClientRects().length && !editors.has(textarea)) return;
+                initEasyMDE(textarea);
                 const editor = editors.get(textarea);
                 if (editor) editor.codemirror.refresh();
               });
@@ -666,10 +553,6 @@
           editors.forEach(editor => editor.codemirror.save());
         });
 
-
-        document.querySelectorAll('.markdown-editor').forEach(textarea => {
-            initEasyMDE(textarea);
-        });
 
         // 連結管理
         const linksContainer = document.getElementById("links-container");

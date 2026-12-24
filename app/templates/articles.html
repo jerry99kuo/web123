@@ -141,7 +141,7 @@
         .article-meta {
             font-family: var(--font-mono);
             font-size: 0.85rem;
-            color: #71717a;
+            color: var(--text-secondary);
         }
 
         /* --- 頁尾 --- */
@@ -153,6 +153,12 @@
             border-top: 1px solid var(--border-color);
             max-width: 850px;
             margin: 60px auto 0;
+        }
+        .article-item > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+        .article-summary { line-height: 1.8; white-space: pre-line; }
+        @media (max-width: 540px) {
+            .article-item, .list-header { padding: 16px; }
+            .article-icon { display: none; }
         }
     </style>
 </head>
@@ -186,7 +192,7 @@
                     <div class="article-title">{{ article.title }}</div>
                     <div class="article-summary">{{ article.summary }}</div>
                     <div class="article-meta">
-                        <i class="bi bi-layers me-1"></i> 包含 {{ article.chapters | length }} 個集數章節
+                        <i class="bi bi-layers me-1"></i> 共 {{ article.chapters | length }} 章
                     </div>
                 </div>
             </a>
